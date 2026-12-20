@@ -31,6 +31,8 @@ env:
   IMAGE: ghcr.io/${{ github.repository_owner }}/t3codebox
   # kristofk/T3CodeBox commit to build. Bump on purpose, after reading what changed.
   T3CODEBOX_REF: 40c0382e40b427428d739e8ad12eacaf077b67be
+  # The browser image the test suite runs against (the one our boxes deploy). Not built here.
+  BROWSER_IMAGE: ghcr.io/kristofk/t3codebox-browser:0.0.45
 
 jobs:
   plan:
@@ -92,9 +94,18 @@ jobs:
           path: T3CodeBox
 
       # The default docker builder, so the layer below can start FROM the locally built image.
+      # Not `make build`: it also builds the browser image FROM linuxserver/chromium:latest, and since
+      # 2026-12-05 that base has no /defaults/default.conf, so the pinned browser Dockerfile fails.
+      # We push only the box image; the suite runs against the published browser image our boxes run.
       - name: Build T3CodeBox
         working-directory: T3CodeBox
-        run: T3_VERSION="$V" IMAGE_VERSION="$V-ours" make build
+        run: |
+          docker buildx build --pull --load \
+            --build-arg T3_VERSION="$V" --build-arg IMAGE_VERSION="$V-ours" \
+            -t t3codebox:test .
+          docker pull "$BROWSER_IMAGE"
+          docker tag "$BROWSER_IMAGE" t3codebox-browser:test
+          mkdir -p ci-out && echo "$V" > ci-out/t3-version
 
       - name: Add the preview-browser layer
         run: |
