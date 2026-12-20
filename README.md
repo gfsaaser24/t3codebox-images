@@ -3,7 +3,7 @@
 [T3CodeBox](https://github.com/kristofk/T3CodeBox) images for T3 Code **nightly** and stable releases.
 T3CodeBox itself publishes images only for stable T3 Code.
 
-`.github/workflows/build.yml` runs every hour. It builds the newest T3 Code nightly and the newest stable
+`.github/workflows/build.yml` runs once a day (09:23 UTC). It builds the newest T3 Code nightly and the newest stable
 release that has no image yet:
 
 1. T3CodeBox at the pinned commit (`T3CODEBOX_REF`) with that T3 Code release.
