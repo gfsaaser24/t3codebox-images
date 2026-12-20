@@ -2,12 +2,12 @@ name: Build T3CodeBox image
 
 # Builds kristofk/T3CodeBox (pinned below) with an upstream T3 Code release, adds the preview-browser
 # layer, runs T3CodeBox's own test suite on the final image, and pushes ghcr.io/<owner>/t3codebox:<T3 version>.
-# Deployments run that exact tag. Every hour: builds the newest nightly and the newest stable
+# Deployments run that exact tag. Once a day (09:23 UTC): builds the newest nightly and the newest stable
 # release whose tag is not in the registry yet. Deploying stays a manual step (it restarts the box).
 
 on:
   schedule:
-    - cron: "23 * * * *"
+    - cron: "23 9 * * *"
   workflow_dispatch:
     inputs:
       version:
